@@ -8,10 +8,6 @@ import { DashboardBoard } from "./components/dashboard-board";
 import { sampleDashboardBody } from "./model/sample-dashboard";
 
 const readyDashboard = dashboardSchema.parse(sampleDashboardBody);
-const staleWeather = {
-  ...readyDashboard.weather,
-  status: "stale" as const
-};
 
 describe("обновление погоды", () => {
   it("оставляет одну кнопку и запрашивает прогноз заново", async () => {
@@ -20,6 +16,12 @@ describe("обновление погоды", () => {
     if (current.status !== "ready") {
       throw new Error("В образце нет готового прогноза");
     }
+
+    const staleWeather = {
+      status: "stale" as const,
+      updatedAt: current.updatedAt,
+      weather: current.weather
+    };
 
     const loadWeather = vi.fn(async () => ({
       status: "ready" as const,
