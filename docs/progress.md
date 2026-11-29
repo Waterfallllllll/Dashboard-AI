@@ -452,4 +452,11 @@
 - Изменены `apps/api/src/modules/notifications/web-push-sender.ts` и добавлен `web-push-endpoint.unit.test.ts`. Новых переменных окружения нет.
 - Проверки: ESLint по изменённым файлам проходит; Vitest api — 5 passed в двух файлах. Полные `npm run test`, `npm run test:e2e` и `npm run build` не запускались. Чтобы надпись исчезла на Render, нужно заново развернуть API и worker.
 
+## 2026-11-29 — Одна рабочая кнопка обновления погоды
+
+- У виджета погоды были две кнопки обновления: значок и пункт меню «Обновить». Обе перезагружали весь дашборд, а он сразу возвращал прежний устаревший прогноз и не ждал свежий ответ Open-Meteo.
+- Пункт меню убран. Значок «Обновить виджет «Погода»» запрашивает `GET /api/v1/weather` и подставляет новый прогноз.
+- Изменены `widget-card.tsx` и `dashboard-board.tsx`. Добавлен `weather-refresh.integration.test.tsx`. Новых переменных окружения нет.
+- Проверки: ESLint по изменённым файлам проходит; Vitest — 7 passed в weather/news/calendar refresh и 6 passed у карточки виджета. Полные `npm run test`, `npm run test:e2e` и `npm run build` не запускались. На сайте изменение появится после деплоя web.
+
 

@@ -166,22 +166,6 @@ export function WidgetCard({
           </button>
           {menuOpen ? (
             <ul className={styles.menu} id={menuId} role="menu">
-              {widget.hasExternalSource ? (
-                <li role="none">
-                  <button
-                    className={styles.menuItem}
-                    disabled={!showRefresh}
-                    onClick={() => {
-                      onRefresh?.();
-                      setMenuOpen(false);
-                    }}
-                    role="menuitem"
-                    type="button"
-                  >
-                    Обновить
-                  </button>
-                </li>
-              ) : null}
               <li role="none">
                 <Link
                   className={styles.menuItem}
