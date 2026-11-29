@@ -445,4 +445,11 @@
 - Новых имён переменных окружения нет. Blueprint запрашивает существующие `APP_ORIGIN`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, а `SESSION_SECRET` и `DATA_ENCRYPTION_KEY` генерирует Render.
 - Проверки: lint и typecheck проходят; Vitest — 328 passed / 18 skipped; Playwright — 41 passed / 5 skipped; production build Next.js 16.4.6 проходит; `npm audit --omit=dev` — 0 vulnerabilities. Docker image локально не собирался: Docker CLI не установлен.
 
+## 2026-11-29 — Web Push: адрес Chrome больше не считается закрытой сетью
+
+- Сохранение подписки браузера отклоняло `fcm.googleapis.com`: проверка частного IPv6 смотрела префикс `fc`/`fd`/`fe80` у любого имени, а шлюз Chrome начинается с `fcm`.
+- Префикс теперь применяется только к IPv6-адресу. Локальные и частные IPv4, localhost и уникальные локальные IPv6 по-прежнему запрещены. Подписка по-прежнему требует https без порта, учётных данных и фрагмента.
+- Изменены `apps/api/src/modules/notifications/web-push-sender.ts` и добавлен `web-push-endpoint.unit.test.ts`. Новых переменных окружения нет.
+- Проверки: ESLint по изменённым файлам проходит; Vitest api — 5 passed в двух файлах. Полные `npm run test`, `npm run test:e2e` и `npm run build` не запускались. Чтобы надпись исчезла на Render, нужно заново развернуть API и worker.
+
 

@@ -96,7 +96,7 @@ function isBlockedHost(hostname: string): boolean {
   const match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
 
   if (!match) {
-    return host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80");
+    return isUniqueLocalIpv6(host);
   }
 
   const first = Number(match[1]);
@@ -110,6 +110,14 @@ function isBlockedHost(hostname: string): boolean {
     (first === 172 && second >= 16 && second <= 31) ||
     (first === 192 && second === 168)
   );
+}
+
+function isUniqueLocalIpv6(host: string): boolean {
+  if (!host.includes(":")) {
+    return false;
+  }
+
+  return host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80");
 }
 
 function statusOf(error: unknown): number | null {
