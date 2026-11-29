@@ -38,7 +38,19 @@ export const NEWS_FEEDS: readonly NewsFeedSource[] = [
     source: "Mistral AI",
     official: true,
     language: "en",
-    url: "https://mistral.ai/news/rss.xml"
+    url: "https://mistral.ai/news/rss"
+  },
+  {
+    source: "TechCrunch",
+    official: false,
+    language: "en",
+    url: "https://techcrunch.com/category/artificial-intelligence/feed/"
+  },
+  {
+    source: "The Decoder",
+    official: false,
+    language: "en",
+    url: "https://the-decoder.com/feed/"
   }
 ];
 
@@ -47,7 +59,9 @@ export const NEWS_FEED_HOSTS = [
   "www.anthropic.com",
   "deepmind.google",
   "ai.meta.com",
-  "mistral.ai"
+  "mistral.ai",
+  "techcrunch.com",
+  "the-decoder.com"
 ] as const;
 
 const TOPIC_RULES: readonly { readonly topic: NewsTopic; readonly words: readonly string[] }[] = [
