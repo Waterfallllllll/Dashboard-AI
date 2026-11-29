@@ -460,4 +460,9 @@
 - Новых имён переменных окружения нет. Blueprint запрашивает существующие `APP_ORIGIN`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, а `SESSION_SECRET` и `DATA_ENCRYPTION_KEY` генерирует Render.
 - Проверки: lint и typecheck проходят; Vitest — 328 passed / 18 skipped; Playwright — 41 passed / 5 skipped; production build Next.js 16.4.6 проходит; `npm audit --omit=dev` — 0 vulnerabilities. Docker image локально не собирался: Docker CLI не установлен.
 
+## 2026-11-29 — Одна рабочая кнопка обновления погоды
+
+- У виджета погоды были две кнопки обновления: значок и пункт меню «Обновить». Обе перезагружали весь дашборд, а он сразу возвращал прежний устаревший прогноз.
+- Пункт меню убран. Значок запрашивает прогноз отдельно. Если API снова отдаёт устаревший или ошибочный ответ, карточка догружает свежий прогноз с Open-Meteo из браузера.
+- Изменены `widget-card.tsx` и `dashboard-board.tsx`. Добавлен `weather-refresh.integration.test.tsx`. Новых переменных окружения нет.
 

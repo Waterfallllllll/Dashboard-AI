@@ -13,6 +13,7 @@ import { runTimerCommand, TimerWidget } from "@/features/timer";
 import { WeatherScene, WeatherWidget } from "@/features/weather";
 import { formatInZone, formatUpdatedAt, getSystemTimeZone } from "@/lib/format/date-time";
 
+import { loadBrowserWeatherSection } from "../api/load-browser-weather";
 import { loadDashboard, loadWeatherSection } from "../api/load-dashboard";
 import {
   getClockPreferencesServerSnapshot,
@@ -61,6 +62,7 @@ type DashboardBoardProps = Readonly<{
   layout?: readonly WidgetPlacement[];
   loadDay?: typeof loadDashboard;
   loadNews?: typeof loadNewsSection;
+  loadWeather?: typeof loadWeatherSection;
   serverTimer?: boolean;
   syncCalendarDay?: typeof syncCalendar;
 }>;
@@ -69,6 +71,7 @@ export function DashboardBoard({
   layout: layoutProp,
   loadDay = loadDashboard,
   loadNews = loadNewsSection,
+  loadWeather = loadWeatherSection,
   serverTimer = false,
   syncCalendarDay = syncCalendar
 }: DashboardBoardProps) {
@@ -79,6 +82,7 @@ export function DashboardBoard({
   const [reloadKey, setReloadKey] = useState(0);
   const calendarSyncGeneration = useRef(0);
   const newsRefreshGeneration = useRef(0);
+  const weatherRefreshGeneration = useRef(0);
   const [routineEdit, setRoutineEdit] = useState<RoutineEdit | null>(null);
   const [now] = useState(() => Date.now());
   const storedPreferences = useSyncExternalStore(
@@ -146,7 +150,7 @@ export function DashboardBoard({
         });
 
         if (weatherPending) {
-          loadWeatherSection(fetch, controller.signal).then(
+          loadWeather(fetch, controller.signal).then(
             (weather) => {
               if (!ignore) {
                 setLoadState((current) => withWeatherSection(current, weather));
@@ -193,7 +197,7 @@ export function DashboardBoard({
       ignore = true;
       controller.abort();
     };
-  }, [clockPreferences.timezone, loadDay, loadNews, reloadKey]);
+  }, [clockPreferences.timezone, loadDay, loadNews, loadWeather, reloadKey]);
 
   function reload(): void {
     setReloadKey((value) => value + 1);
@@ -242,6 +246,33 @@ export function DashboardBoard({
       if (calendarSyncGeneration.current === generation) {
         setCalendarSyncing(false);
       }
+    }
+  }
+
+  async function refreshWeather(): Promise<void> {
+    const generation = weatherRefreshGeneration.current + 1;
+    weatherRefreshGeneration.current = generation;
+    setLoadState((current) =>
+      current.status === "ready" ? { ...current, weatherPending: true } : current
+    );
+
+    try {
+      const loaded = await loadWeather();
+      const weather = loaded.status === "ready" ? loaded : await freshBrowserWeather(loaded);
+
+      if (weatherRefreshGeneration.current !== generation) {
+        return;
+      }
+
+      setLoadState((current) => withWeatherSection(current, weather));
+    } catch (error) {
+      if (weatherRefreshGeneration.current !== generation || isAbortError(error)) {
+        return;
+      }
+
+      setLoadState((current) =>
+        withWeatherSection(current, { status: "error", message: SECTION_ERROR_MESSAGE })
+      );
     }
   }
 
@@ -360,7 +391,9 @@ export function DashboardBoard({
                           ? refreshCalendar
                           : widget.type === "news"
                             ? refreshNews
-                            : reload
+                            : widget.type === "weather"
+                              ? refreshWeather
+                              : reload
                       }
                       preference={
                         widgetPreferences?.find((item) => item.type === widget.type) ?? null
@@ -581,6 +614,19 @@ function WidgetBody({
   }
 }
 
+function withWeatherSection(current: BoardLoad, weather: Dashboard["weather"]): BoardLoad {
+  if (current.status !== "ready") {
+    return current;
+  }
+
+  return {
+    status: "ready",
+    dashboard: { ...current.dashboard, weather },
+    weatherPending: false,
+    newsPending: current.newsPending
+  };
+}
+
 function withCalendarSection(current: BoardLoad, calendar: Dashboard["calendar"]): BoardLoad {
   if (current.status !== "ready") {
     return current;
@@ -607,17 +653,9 @@ function withNewsSection(current: BoardLoad, news: Dashboard["news"]): BoardLoad
   };
 }
 
-function withWeatherSection(current: BoardLoad, weather: Dashboard["weather"]): BoardLoad {
-  if (current.status !== "ready") {
-    return current;
-  }
-
-  return {
-    status: "ready",
-    dashboard: { ...current.dashboard, weather },
-    weatherPending: false,
-    newsPending: current.newsPending
-  };
+async function freshBrowserWeather(fallback: Dashboard["weather"]): Promise<Dashboard["weather"]> {
+  const fresh = await loadBrowserWeatherSection();
+  return fresh.status === "ready" ? fresh : fallback;
 }
 
 function isAbortError(error: unknown): boolean {
