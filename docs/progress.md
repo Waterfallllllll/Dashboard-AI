@@ -1,3 +1,17 @@
+## 2026-11-30 — Лента новостей читает ежедневные AI-редакции
+
+- Официальные блоги не публикуются каждый день: OpenAI и DeepMind молчали с 24 ноября, RSS Anthropic и Meta отвечают 404, старый адрес Mistral тоже. Виджет показывает только сегодня и последние 24 часа, поэтому карточка оставалась пустой.
+- В общий список лент добавлены раздел AI на TechCrunch и The Decoder. Оба отдают RSS без редиректа и на момент подключения имели материалы за последние сутки. Они не официальные: режим «Только официальные» их не показывает. Живой адрес Mistral — `https://mistral.ai/news/rss`.
+- Изменены `apps/api/src/modules/news/news-model.ts`, `apps/api/src/modules/news/news-model.unit.test.ts`, `docs/TECHNICAL_SPECIFICATION.md`.
+- Проверки: `npm run lint` и `npm run build` прошли. `npm run test` — 331 тест прошёл, 18 пропущены. Те же разбор и запрос без редиректа, что у API: у TechCrunch 2 материала за 24 часа, у The Decoder — 6. `npm run test:e2e` не запускался, сценарии не читают живой RSS. Новые переменные окружения не добавлялись.
+
+## 2026-11-29 — Web Push: адрес Chrome больше не считается закрытой сетью
+
+- Сохранение подписки браузера отклоняло `fcm.googleapis.com`: проверка частного IPv6 смотрела префикс `fc`/`fd`/`fe80` у любого имени, а шлюз Chrome начинается с `fcm`.
+- Префикс теперь применяется только к IPv6-адресу. Локальные и частные IPv4, localhost и уникальные локальные IPv6 по-прежнему запрещены. Подписка по-прежнему требует https без порта, учётных данных и фрагмента.
+- Изменены `apps/api/src/modules/notifications/web-push-sender.ts` и добавлен `web-push-endpoint.unit.test.ts`. Новых переменных окружения нет.
+- Проверки: ESLint по изменённым файлам проходит; Vitest api — 5 passed в двух файлах. Полные `npm run test`, `npm run test:e2e` и `npm run build` не запускались. Чтобы надпись исчезла на Render, нужно заново развернуть API и worker.
+
 ## 2026-11-28 — Погода на Render через IP браузера
 
 - На production `/api/v1/weather` отдавал `status: "error"`: Open-Meteo режет shared IP Render. Место по-прежнему читается с API (`/weather/location`), а прогноз при ошибке/unavailable API догружается напрямую с `api.open-meteo.com` из браузера.
