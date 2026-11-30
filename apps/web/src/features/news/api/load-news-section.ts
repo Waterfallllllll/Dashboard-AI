@@ -6,7 +6,6 @@ import {
 } from "@dashboard/contracts";
 
 const newsSectionResponseSchema = apiSuccessSchema(newsSectionSchema);
-const NEWS_REFRESH_TIMEOUT_MS = 20_000;
 
 export async function loadNewsSection(
   options: Readonly<{ refresh?: boolean }> = {},
@@ -14,21 +13,13 @@ export async function loadNewsSection(
   signal?: AbortSignal
 ): Promise<NewsSection> {
   const query = options.refresh === true ? "?refresh=1" : "";
-  const timeout = new AbortController();
-  const timeoutId =
-    options.refresh === true && signal === undefined
-      ? setTimeout(() => {
-          timeout.abort();
-        }, NEWS_REFRESH_TIMEOUT_MS)
-      : undefined;
-  const requestSignal = signal ?? (timeoutId !== undefined ? timeout.signal : undefined);
 
   try {
     const response = await fetchImpl(`/api/v1/news${query}`, {
       cache: "no-store",
       credentials: "same-origin",
       headers: { Accept: "application/json" },
-      ...(requestSignal ? { signal: requestSignal } : {})
+      ...(signal ? { signal } : {})
     });
 
     if (!response.ok) {
@@ -38,15 +29,11 @@ export async function loadNewsSection(
     const parsed = newsSectionResponseSchema.safeParse(await response.json());
     return parsed.success ? parsed.data.data : { status: "error", message: SECTION_ERROR_MESSAGE };
   } catch (error) {
-    if (isAbortError(error) && signal) {
+    if (isAbortError(error)) {
       throw error;
     }
 
     return { status: "error", message: SECTION_ERROR_MESSAGE };
-  } finally {
-    if (timeoutId !== undefined) {
-      clearTimeout(timeoutId);
-    }
   }
 }
 

@@ -98,20 +98,6 @@
     inline-size: 1.25rem;
     block-size: 1.25rem;
   }
-
-  &[aria-busy="true"] {
-    color: var(--color-link);
-
-    svg {
-      animation: refresh-spin 0.8s linear infinite;
-    }
-  }
-}
-
-@keyframes refresh-spin {
-  to {
-    transform: rotate(1turn);
-  }
 }
 
 .menu {
@@ -368,9 +354,5 @@
   .skeletonLine {
     animation: none;
     background-image: none;
-  }
-
-  .iconButton[aria-busy="true"] svg {
-    animation: none;
   }
 }

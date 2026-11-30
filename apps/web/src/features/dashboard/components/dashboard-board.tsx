@@ -77,8 +77,6 @@ export function DashboardBoard({
 }: DashboardBoardProps) {
   const [editorOpen, setEditorOpen] = useState(false);
   const [calendarSyncing, setCalendarSyncing] = useState(false);
-  const [newsRefreshing, setNewsRefreshing] = useState(false);
-  const [newsRefreshError, setNewsRefreshError] = useState<string | null>(null);
   const [loadState, setLoadState] = useState<BoardLoad>({ status: "loading" });
   const [reloadKey, setReloadKey] = useState(0);
   const calendarSyncGeneration = useRef(0);
@@ -133,8 +131,6 @@ export function DashboardBoard({
         if (ignore) {
           return;
         }
-
-        setNewsRefreshError(null);
 
         if (result.status === "anonymous") {
           setLoadState({ status: "anonymous" });
@@ -203,7 +199,6 @@ export function DashboardBoard({
   }, [clockPreferences.timezone, loadDay, loadNews, loadWeather, reloadKey]);
 
   function reload(): void {
-    setNewsRefreshError(null);
     setReloadKey((value) => value + 1);
   }
 
@@ -283,19 +278,14 @@ export function DashboardBoard({
   async function refreshNews(): Promise<void> {
     const generation = newsRefreshGeneration.current + 1;
     newsRefreshGeneration.current = generation;
-    setNewsRefreshing(true);
-    setNewsRefreshError(null);
+    setLoadState((current) =>
+      current.status === "ready" ? { ...current, newsPending: true } : current
+    );
 
     try {
       const section = await loadNews({ refresh: true });
 
       if (newsRefreshGeneration.current !== generation) {
-        return;
-      }
-
-      if (section.status === "error") {
-        setLoadState((current) => keepVisibleNews(current, section));
-        setNewsRefreshError(NEWS_REFRESH_ERROR);
         return;
       }
 
@@ -306,13 +296,8 @@ export function DashboardBoard({
       }
 
       setLoadState((current) =>
-        keepVisibleNews(current, { status: "error", message: SECTION_ERROR_MESSAGE })
+        withNewsSection(current, { status: "error", message: SECTION_ERROR_MESSAGE })
       );
-      setNewsRefreshError(NEWS_REFRESH_ERROR);
-    } finally {
-      if (newsRefreshGeneration.current === generation) {
-        setNewsRefreshing(false);
-      }
     }
   }
 
@@ -418,8 +403,6 @@ export function DashboardBoard({
                       presented={presented}
                       routineItems={routineItems}
                       serverTimer={serverTimer}
-                      refreshError={widget.type === "news" ? newsRefreshError : null}
-                      refreshing={widget.type === "news" && newsRefreshing}
                       status={statusFor(
                         widget.type,
                         loadState,
@@ -485,8 +468,6 @@ function IndependentWidget({
   now,
   onReload,
   preference,
-  refreshError,
-  refreshing,
   presented,
   routineItems,
   serverTimer,
@@ -501,8 +482,6 @@ function IndependentWidget({
   now: number;
   onReload: () => void;
   preference: WidgetPreference | null;
-  refreshError: string | null;
-  refreshing: boolean;
   presented: PresentedDashboard | null;
   routineItems: readonly RoutineOccurrence[];
   serverTimer: boolean;
@@ -526,8 +505,6 @@ function IndependentWidget({
       emptyMode={emptyMode}
       onRefresh={onReload}
       onRetry={onReload}
-      {...(refreshError ? { refreshError } : {})}
-      refreshing={refreshing}
       status={status}
       widget={widget}
       {...(weatherSurface && weather
@@ -662,22 +639,6 @@ function withCalendarSection(current: BoardLoad, calendar: Dashboard["calendar"]
     weatherPending: current.weatherPending,
     newsPending: current.newsPending
   };
-}
-
-const NEWS_REFRESH_ERROR = "Не удалось обновить ленту.";
-
-function keepVisibleNews(current: BoardLoad, news: Dashboard["news"]): BoardLoad {
-  if (current.status !== "ready") {
-    return current;
-  }
-
-  const visible = current.dashboard.news;
-
-  if (visible.status === "ready" || visible.status === "stale") {
-    return current;
-  }
-
-  return withNewsSection(current, news);
 }
 
 function withNewsSection(current: BoardLoad, news: Dashboard["news"]): BoardLoad {
