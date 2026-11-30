@@ -76,7 +76,7 @@
 
 .grid {
   display: grid;
-  align-items: start;
+  align-items: stretch;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
   margin: 0;
@@ -87,7 +87,7 @@
 .item {
   min-inline-size: 0;
   display: grid;
-  align-items: start;
+  align-items: stretch;
 }
 
 .empty {
@@ -168,6 +168,16 @@
 
   .item[data-size="full"] {
     grid-column: span 12;
+  }
+
+  .item[data-size="standard"][data-widget="calendar"],
+  .item[data-size="standard"][data-widget="routines"] {
+    grid-column: span 6;
+  }
+
+  .item[data-size="standard"][data-widget="news"] {
+    grid-column: 1 / -1;
+    align-self: start;
   }
 }
 

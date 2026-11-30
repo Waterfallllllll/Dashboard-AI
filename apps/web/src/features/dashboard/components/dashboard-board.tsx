@@ -380,7 +380,12 @@ export function DashboardBoard({
           <div className={boardStyles.viewport}>
             <ul aria-label="Виджеты дня" className={boardStyles.grid} role="list">
               {widgets.map((widget) => (
-                <li className={boardStyles.item} data-size={widget.size} key={widget.type}>
+                <li
+                  className={boardStyles.item}
+                  data-size={widget.size}
+                  data-widget={widget.type}
+                  key={widget.type}
+                >
                   <WidgetErrorBoundary title={WIDGET_TITLES[widget.type]}>
                     <IndependentWidget
                       addRoutine={addRoutine}

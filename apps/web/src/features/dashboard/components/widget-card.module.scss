@@ -4,8 +4,9 @@
   box-sizing: border-box;
   min-block-size: 13.5rem;
   display: grid;
-  align-content: start;
-  grid-template-rows: auto auto auto;
+  align-content: stretch;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  block-size: 100%;
   gap: var(--space-md);
   isolation: isolate;
   contain: layout style;
@@ -16,6 +17,12 @@
   transition:
     border-color var(--duration-fast) var(--ease-enter),
     transform var(--duration-fast) var(--ease-enter);
+
+  &[data-widget="news"] {
+    block-size: auto;
+    align-content: start;
+    grid-template-rows: auto auto auto;
+  }
 }
 
 .background {
