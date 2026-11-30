@@ -61,6 +61,8 @@ type WidgetCardProps = Readonly<{
   updatedAtLabel?: string;
   onRetry?: () => void;
   onRefresh?: () => void;
+  refreshing?: boolean;
+  refreshError?: string;
   emptyMode?: "section" | "placeholder";
 }>;
 
@@ -70,6 +72,8 @@ export function WidgetCard({
   emptyMode = "section",
   onRefresh,
   onRetry,
+  refreshError,
+  refreshing = false,
   status,
   surface,
   tone = "default",
@@ -140,6 +144,7 @@ export function WidgetCard({
         <div className={styles.actions} ref={menuRef}>
           {showRefresh ? (
             <button
+              aria-busy={refreshing || undefined}
               aria-label={`Обновить виджет «${title}»`}
               className={styles.iconButton}
               onClick={() => {
@@ -200,12 +205,18 @@ export function WidgetCard({
         ) : null}
       </div>
 
-      {updatedAtLabel || showsStaleNotice(status) ? (
+      {updatedAtLabel || showsStaleNotice(status) || refreshing || refreshError ? (
         <footer className={styles.footer}>
           {showsStaleNotice(status) ? (
             <StatusBadge tone="warning">{STALE_DATA_NOTICE}</StatusBadge>
           ) : null}
-          {updatedAtLabel ? <span suppressHydrationWarning>Обновлено {updatedAtLabel}</span> : null}
+          {refreshing ? (
+            <span aria-live="polite">Обновляем…</span>
+          ) : refreshError ? (
+            <span role="alert">{refreshError}</span>
+          ) : updatedAtLabel ? (
+            <span suppressHydrationWarning>Обновлено {updatedAtLabel}</span>
+          ) : null}
         </footer>
       ) : null}
     </article>
