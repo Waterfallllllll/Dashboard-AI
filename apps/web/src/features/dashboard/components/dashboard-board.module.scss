@@ -76,6 +76,7 @@
 
 .grid {
   display: grid;
+  align-items: start;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
   margin: 0;
@@ -85,8 +86,8 @@
 
 .item {
   min-inline-size: 0;
-  min-block-size: 13.5rem;
   display: grid;
+  align-items: start;
 }
 
 .empty {

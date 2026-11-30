@@ -2,9 +2,10 @@
   position: relative;
   container: widget / inline-size;
   box-sizing: border-box;
-  min-block-size: 100%;
+  min-block-size: 13.5rem;
   display: grid;
-  grid-template-rows: auto minmax(7.5rem, 1fr) auto;
+  align-content: start;
+  grid-template-rows: auto auto auto;
   gap: var(--space-md);
   isolation: isolate;
   contain: layout style;
